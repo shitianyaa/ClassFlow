@@ -1,0 +1,10 @@
+<resources>
+    <color name="cf_primary">#ABC7FF</color>
+    <color name="cf_on_primary">#092F60</color>
+    <color name="cf_secondary_container">#284773</color>
+    <color name="cf_on_secondary_container">#D6E3FF</color>
+    <color name="cf_surface">#10141C</color>
+    <color name="cf_surface_container">#1C2029</color>
+    <color name="cf_on_surface">#E1E6F1</color>
+    <color name="cf_on_surface_variant">#BFC7D7</color>
+</resources>

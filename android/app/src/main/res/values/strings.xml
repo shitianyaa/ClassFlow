@@ -1,3 +1,16 @@
 <resources>
     <string name="app_name">ClassFlow</string>
+    <string name="brand">课序  ·  ClassFlow</string>
+    <string name="nav_schedule">课表</string>
+    <string name="schedule_heading">暂无课程</string>
+    <string name="schedule_description">添加或导入课程后，可在这里查看每周安排。</string>
+    <string name="nav_classroom">空教室</string>
+    <string name="classroom_heading">自习教室查询</string>
+    <string name="classroom_description">按校区、教学楼和节次查看教室的空闲情况。</string>
+    <string name="nav_news">资讯</string>
+    <string name="news_heading">校园资讯</string>
+    <string name="news_description">这里将展示西财新闻网的最新消息。</string>
+    <string name="nav_mine">我的</string>
+    <string name="mine_heading">学期与作息</string>
+    <string name="mine_description">在这里管理学期、开学日期和每日上课时间。</string>
 </resources>
