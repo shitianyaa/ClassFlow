@@ -1,8 +1,24 @@
 package io.github.shitianyaa.classflow;
 
-public class ClassroomFragment extends SectionFragment {
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+
+public class ClassroomFragment extends Fragment {
+
     public ClassroomFragment() {
-        super(R.string.nav_classroom, R.drawable.ic_classroom,
-                R.string.classroom_heading, R.string.classroom_description);
+    }
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.fragment_classroom, container, false);
     }
 }

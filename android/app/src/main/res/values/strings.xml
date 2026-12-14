@@ -13,4 +13,6 @@
     <string name="nav_mine">我的</string>
     <string name="mine_heading">学期与作息</string>
     <string name="mine_description">在这里管理学期、开学日期和每日上课时间。</string>
+    <string name="action_open_edu_browser">登录教务导入课表</string>
+    <string name="edu_browser_title">教务浏览器</string>
 </resources>

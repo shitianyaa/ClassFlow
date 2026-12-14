@@ -1,8 +1,24 @@
 package io.github.shitianyaa.classflow;
 
-public class MineFragment extends SectionFragment {
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+
+public class MineFragment extends Fragment {
+
     public MineFragment() {
-        super(R.string.nav_mine, R.drawable.ic_mine,
-                R.string.mine_heading, R.string.mine_description);
+    }
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        return inflater.inflate(R.layout.fragment_mine, container, false);
     }
 }
