@@ -1,8 +1,10 @@
 package io.github.shitianyaa.classflow;
 
+import android.graphics.Color;
 import android.os.Bundle;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.SystemBarStyle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -16,7 +18,15 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
+        // 当前仅支持浅色主题，显式使用浅色系统栏样式，避免系统深色模式下图标变白。
+        EdgeToEdge.enable(
+                this,
+                SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+                SystemBarStyle.light(
+                        EdgeToEdge.getDefaultLightScrim(),
+                        EdgeToEdge.getDefaultDarkScrim()
+                )
+        );
         setContentView(R.layout.activity_main);
 
         // 底部导航自行处理系统导航栏，内容区只需避开顶部和两侧。

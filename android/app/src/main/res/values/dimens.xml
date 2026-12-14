@@ -1,7 +1,0 @@
-<resources>
-    <dimen name="page_margin">24dp</dimen>
-    <dimen name="spacing_small">8dp</dimen>
-    <dimen name="section_spacing">24dp</dimen>
-    <dimen name="section_icon_size">88dp</dimen>
-    <dimen name="section_icon_padding">24dp</dimen>
-</resources>
