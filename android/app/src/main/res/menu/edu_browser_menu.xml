@@ -1,0 +1,11 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_refresh"
+        android:title="@string/edu_action_refresh"
+        app:showAsAction="ifRoom" />
+    <item
+        android:id="@+id/action_read_html"
+        android:title="@string/edu_action_read_html"
+        app:showAsAction="ifRoom" />
+</menu>

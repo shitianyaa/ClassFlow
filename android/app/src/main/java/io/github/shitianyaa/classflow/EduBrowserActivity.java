@@ -4,7 +4,10 @@ import android.annotation.SuppressLint;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
+import android.view.MenuItem;
 import android.view.ViewGroup;
+import android.webkit.ValueCallback;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -16,14 +19,23 @@ import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.SystemBarStyle;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
- extends AppCompatActivity {
+import com.google.android.material.appbar.MaterialToolbar;
 
+import org.json.JSONException;
+import org.json.JSONTokener;
+
+public class EduBrowserActivity extends AppCompatActivity {
+
+    private static final String TAG = "EduBrowserActivity";
     // 若实测入口地址不同，只改这一行。
     private static final String START_URL = "https://webvpn.swufe.edu.cn/";
+    private static final String READ_HTML_SCRIPT =
+            "(function() { return document.documentElement.outerHTML; })()";
     private WebView webView;
 
     @Override
@@ -47,7 +59,9 @@ import androidx.core.view.WindowInsetsCompat;
             return insets;
         });
 
+        MaterialToolbar toolbar = findViewById(R.id.browser_toolbar);
         webView = findViewById(R.id.edu_web_view);
+        setupToolbar(toolbar);
         setupWebView();
         setupBackNavigation();
 
@@ -56,6 +70,24 @@ import androidx.core.view.WindowInsetsCompat;
         } else {
             webView.restoreState(savedInstanceState);
         }
+    }
+
+    private void setupToolbar(MaterialToolbar toolbar) {
+        toolbar.setOnMenuItemClickListener(new Toolbar.OnMenuItemClickListener() {
+            @Override
+            public boolean onMenuItemClick(MenuItem item) {
+                int itemId = item.getItemId();
+                if (itemId == R.id.action_refresh) {
+                    webView.reload();
+                    return true;
+                }
+                if (itemId == R.id.action_read_html) {
+                    readPageHtml();
+                    return true;
+                }
+                return false;
+            }
+        });
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -102,6 +134,39 @@ import androidx.core.view.WindowInsetsCompat;
                 } else {
                     setEnabled(false);
                     getOnBackPressedDispatcher().onBackPressed();
+                }
+            }
+        });
+    }
+
+    private void readPageHtml() {
+        webView.evaluateJavascript(READ_HTML_SCRIPT, new ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String rawResult) {
+                if (rawResult == null || "null".equals(rawResult)) {
+                    Toast.makeText(EduBrowserActivity.this,
+                            R.string.edu_read_empty, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                // evaluateJavascript 返回 JSON 编码字符串，用系统自带 JSONTokener 解码。
+                try {
+                    Object decoded = new JSONTokener(rawResult).nextValue();
+                    String html = decoded instanceof String ? (String) decoded : "";
+                    if (html.isEmpty()) {
+                        Toast.makeText(EduBrowserActivity.this,
+                                R.string.edu_read_empty, Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    // 只打印长度和是否含 table 标签，不把个人课表或登录信息打进日志。
+                    Log.d(TAG, "DOM 读取成功，字符数=" + html.length()
+                            + "，含表格=" + html.contains("<table"));
+                    Toast.makeText(EduBrowserActivity.this,
+                            getString(R.string.edu_read_success, html.length()),
+                            Toast.LENGTH_SHORT).show();
+                } catch (JSONException e) {
+                    Log.w(TAG, "解码页面 HTML 失败", e);
+                    Toast.makeText(EduBrowserActivity.this,
+                            R.string.edu_read_empty, Toast.LENGTH_SHORT).show();
                 }
             }
         });

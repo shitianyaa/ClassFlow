@@ -17,4 +17,8 @@
     <string name="edu_browser_title">教务浏览器</string>
     <string name="edu_load_failed">网页加载失败，请检查网络或点击刷新重试</string>
     <string name="edu_unsupported_link">暂不支持打开此类外部链接</string>
+    <string name="edu_action_refresh">刷新</string>
+    <string name="edu_action_read_html">测试读取</string>
+    <string name="edu_read_empty">未读取到网页内容，请确认页面已加载完成</string>
+    <string name="edu_read_success">已读取页面 HTML（%1$d 字符）</string>
 </resources>
