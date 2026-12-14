@@ -6,8 +6,10 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.MenuItem;
+import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -25,6 +27,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import org.json.JSONException;
 import org.json.JSONTokener;
@@ -36,7 +39,9 @@ public class EduBrowserActivity extends AppCompatActivity {
     private static final String START_URL = "https://webvpn.swufe.edu.cn/";
     private static final String READ_HTML_SCRIPT =
             "(function() { return document.documentElement.outerHTML; })()";
+    private static final int PROGRESS_COMPLETE = 100;
     private WebView webView;
+    private LinearProgressIndicator progressIndicator;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,6 +65,7 @@ public class EduBrowserActivity extends AppCompatActivity {
         });
 
         MaterialToolbar toolbar = findViewById(R.id.browser_toolbar);
+        progressIndicator = findViewById(R.id.browser_progress);
         webView = findViewById(R.id.edu_web_view);
         setupToolbar(toolbar);
         setupWebView();
@@ -121,6 +127,18 @@ public class EduBrowserActivity extends AppCompatActivity {
                 }
             }
             // 安全要求：不要重写 onReceivedSslError 去忽略证书错误。
+        });
+
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onProgressChanged(WebView view, int newProgress) {
+                if (newProgress >= PROGRESS_COMPLETE) {
+                    progressIndicator.setVisibility(View.GONE);
+                } else {
+                    progressIndicator.setVisibility(View.VISIBLE);
+                    progressIndicator.setProgress(newProgress);
+                }
+            }
         });
     }
 

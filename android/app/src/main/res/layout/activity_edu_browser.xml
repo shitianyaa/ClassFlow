@@ -17,6 +17,16 @@
         app:menu="@menu/edu_browser_menu"
         app:title="@string/edu_browser_title" />
 
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/browser_progress"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:max="100"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/browser_toolbar" />
+
     <WebView
         android:id="@+id/edu_web_view"
         android:layout_width="0dp"
@@ -24,6 +34,6 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/browser_toolbar" />
+        app:layout_constraintTop_toBottomOf="@id/browser_progress" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
