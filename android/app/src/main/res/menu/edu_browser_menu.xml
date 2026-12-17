@@ -5,7 +5,7 @@
         android:title="@string/edu_action_refresh"
         app:showAsAction="ifRoom" />
     <item
-        android:id="@+id/action_read_html"
-        android:title="@string/edu_action_read_html"
+        android:id="@+id/action_import_schedule"
+        android:title="@string/edu_action_import"
         app:showAsAction="ifRoom" />
 </menu>

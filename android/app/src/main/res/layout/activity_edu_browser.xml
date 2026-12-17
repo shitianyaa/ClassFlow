@@ -17,6 +17,22 @@
         app:menu="@menu/edu_browser_menu"
         app:title="@string/edu_browser_title" />
 
+    <TextView
+        android:id="@+id/tv_browser_hint"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="?attr/colorSurfaceContainerLow"
+        android:paddingStart="16dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="8dp"
+        android:text="@string/edu_browser_hint"
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/browser_toolbar" />
+
     <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/browser_progress"
         android:layout_width="0dp"
@@ -25,7 +41,7 @@
         android:visibility="gone"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/browser_toolbar" />
+        app:layout_constraintTop_toBottomOf="@id/tv_browser_hint" />
 
     <WebView
         android:id="@+id/edu_web_view"
