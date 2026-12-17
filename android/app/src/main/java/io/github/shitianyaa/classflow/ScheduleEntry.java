@@ -1,7 +1,8 @@
 package io.github.shitianyaa.classflow;
 
-import android.text.format.DateFormat;
-
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -218,47 +219,19 @@ public class ScheduleEntry {
     // 按第 1 周开学日期（YYYY-MM-DD）和今天本地日期计算当前教学周，限制在 1..weekCount 内。
     public static int calculateCurrentWeek(String startDate, int weekCount) {
         int safeCount = weekCount > 0 ? weekCount : DBHelper.DEFAULT_WEEK_COUNT;
-        long startDay = parseEpochDay(startDate);
-        if (startDay < 0) {
+        if (startDate == null || startDate.trim().isEmpty()) {
             return 1;
-        }
-        String today = DateFormat.format("yyyy-MM-dd", System.currentTimeMillis()).toString();
-        long todayDay = parseEpochDay(today);
-        if (todayDay < 0) {
-            return 1;
-        }
-        long diffDays = todayDay - startDay;
-        if (diffDays < 0) {
-            return 1;
-        }
-        int week = (int) (diffDays / 7L) + 1;
-        return Math.min(week, safeCount);
-    }
-
-    private static long parseEpochDay(String dateText) {
-        if (dateText == null) {
-            return -1;
-        }
-        String[] parts = dateText.trim().split("-");
-        if (parts.length != 3) {
-            return -1;
         }
         try {
-            int year = Integer.parseInt(parts[0]);
-            int month = Integer.parseInt(parts[1]);
-            int day = Integer.parseInt(parts[2]);
-            if (month < 1 || month > 12 || day < 1 || day > 31) {
-                return -1;
+            LocalDate start = LocalDate.parse(startDate.trim());
+            long diffDays = ChronoUnit.DAYS.between(start, LocalDate.now());
+            if (diffDays < 0) {
+                return 1;
             }
-            // 公历年月日转连续天数（纯整数计算，兼容 API 24 且避免 SimpleDateFormat/Date）。
-            int y = year - (month <= 2 ? 1 : 0);
-            int era = (y >= 0 ? y : y - 399) / 400;
-            int yoe = y - era * 400;
-            int doy = (153 * (month + (month > 2 ? -3 : 9)) + 2) / 5 + day - 1;
-            int doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
-            return era * 146097L + doe - 719468L;
-        } catch (NumberFormatException e) {
-            return -1;
+            int week = (int) (diffDays / 7L) + 1;
+            return Math.min(week, safeCount);
+        } catch (DateTimeParseException e) {
+            return 1;
         }
     }
 
