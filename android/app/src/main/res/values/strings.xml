@@ -44,4 +44,14 @@
     <string name="err_day_invalid">星期请填 1 到 7 之间的整数</string>
     <string name="err_section_invalid">节次请填 1 到 12 的整数，且结束节次不小于开始节次</string>
     <string name="err_weeks_invalid">周次格式无效，可填如 1-17、1,3,5 或 1-9,11</string>
+    <string name="dialog_edit">编辑</string>
+    <string name="dialog_delete">删除</string>
+    <string name="dialog_close">关闭</string>
+    <string name="dialog_cancel">取消</string>
+    <string name="dialog_confirm_delete_title">确认删除</string>
+    <string name="dialog_confirm_delete_message">确定删除「%1$s」的这一条上课安排吗？</string>
+    <string name="action_prev_week">上一周</string>
+    <string name="action_next_week">下一周</string>
+    <string name="week_title_format">第 %1$d 周</string>
+    <string name="week_empty">本周暂无课程</string>
 </resources>
