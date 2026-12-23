@@ -4,6 +4,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.TypedValue;
@@ -18,6 +19,8 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.card.MaterialCardView;
@@ -35,26 +38,30 @@ public class WeekScheduleFragment extends Fragment {
     private static final String ARG_WEEK = "arg_week";
     private static final int SECTION_COUNT = 12;
     private static final int DAY_COUNT = 7;
-    private static final int ROW_HEIGHT_DP = 56;
-    private static final int CARD_GAP_DP = 2;
+    private static final int ROW_HEIGHT_DP = 64;
+    private static final int CARD_GAP_DP = 3;
+    private static final int SECTION_SPLIT_MORNING = 4;
+    private static final int SECTION_SPLIT_AFTERNOON = 9;
+    private static final int DIVIDER_ALPHA = 70;
     private static final String[] DAY_SHORT_NAMES = {"", "一", "二", "三", "四", "五", "六", "日"};
-    // 6 个柔和浅色预设背景，同一门课按 courseId 取模保持固定配色。
-    private static final int[] CARD_COLORS = {
-            Color.parseColor("#E3F2FD"),
-            Color.parseColor("#E8F5E9"),
-            Color.parseColor("#FFF3E0"),
-            Color.parseColor("#F3E5F5"),
-            Color.parseColor("#E0F2F1"),
-            Color.parseColor("#FCE4EC")
+    // 6 个课程卡片颜色资源（浅色 100 色系 / 深色暗底，自动随主题切换）。
+    private static final int[] CARD_COLOR_RES_IDS = {
+            R.color.course_card_1,
+            R.color.course_card_2,
+            R.color.course_card_3,
+            R.color.course_card_4,
+            R.color.course_card_5,
+            R.color.course_card_6
     };
-    private static final int CARD_TEXT_COLOR = Color.parseColor("#1C1B1F");
 
     private int weekNumber = 1;
     private int rowHeightPx;
     private int cardGapPx;
+    private int lastRenderedVersion = -1;
     private CourseManager courseManager;
     private LinearLayout dayColumnsRow;
     private TextView tvWeekEmpty;
+    private TextView tvMonthHeader;
     private final TextView[] dayHeaders = new TextView[DAY_COUNT + 1];
     private final FrameLayout[] dayColumns = new FrameLayout[DAY_COUNT + 1];
 
@@ -89,6 +96,7 @@ public class WeekScheduleFragment extends Fragment {
 
         dayColumnsRow = view.findViewById(R.id.day_columns_row);
         tvWeekEmpty = view.findViewById(R.id.tv_week_empty);
+        tvMonthHeader = view.findViewById(R.id.tv_month_header);
         dayHeaders[1] = view.findViewById(R.id.tv_day_header_1);
         dayHeaders[2] = view.findViewById(R.id.tv_day_header_2);
         dayHeaders[3] = view.findViewById(R.id.tv_day_header_3);
@@ -115,20 +123,35 @@ public class WeekScheduleFragment extends Fragment {
                 ViewGroup.LayoutParams.MATCH_PARENT, totalHeightPx));
 
         buildTimeColumnAndGridLines(timeColumn, gridLines);
+        // 视图创建时就提前画好本周（包含预加载的左右周），滑动时无需再等 onResume。
+        loadWeekData();
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        // 切到本周或从编辑页返回时刷新数据，确保与其他周同步。
         loadWeekData();
+    }
+
+    @Override
+    public void onDestroyView() {
+        lastRenderedVersion = -1;
+        dayColumnsRow = null;
+        tvWeekEmpty = null;
+        tvMonthHeader = null;
+        super.onDestroyView();
     }
 
     private void buildTimeColumnAndGridLines(LinearLayout timeColumn, LinearLayout gridLines) {
         timeColumn.removeAllViews();
         gridLines.removeAllViews();
-        int lineColor = MaterialColors.getColor(
+        int rawLineColor = MaterialColors.getColor(
                 timeColumn, com.google.android.material.R.attr.colorOutlineVariant);
+        int softLineColor = Color.argb(
+                DIVIDER_ALPHA,
+                Color.red(rawLineColor),
+                Color.green(rawLineColor),
+                Color.blue(rawLineColor));
         int textColor = MaterialColors.getColor(
                 timeColumn, com.google.android.material.R.attr.colorOnSurface);
         int subTextColor = MaterialColors.getColor(
@@ -155,8 +178,9 @@ public class WeekScheduleFragment extends Fragment {
 
             TextView tvEnd = new TextView(requireContext());
             tvEnd.setText(ScheduleEntry.getSectionEndTime(section));
-            tvEnd.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9);
+            tvEnd.setTextSize(TypedValue.COMPLEX_UNIT_SP, 8.5f);
             tvEnd.setTextColor(subTextColor);
+            tvEnd.setAlpha(0.65f);
             tvEnd.setGravity(Gravity.CENTER);
 
             cell.addView(tvNum);
@@ -167,25 +191,45 @@ public class WeekScheduleFragment extends Fragment {
             FrameLayout lineRow = new FrameLayout(requireContext());
             lineRow.setLayoutParams(new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, rowHeightPx));
-            View divider = new View(requireContext());
-            FrameLayout.LayoutParams dividerParams = new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, 1);
-            dividerParams.gravity = Gravity.BOTTOM;
-            divider.setLayoutParams(dividerParams);
-            divider.setBackgroundColor(lineColor);
-            lineRow.addView(divider);
+            // 仅在午休（第 4 节后）和晚饭（第 9 节后）保留两条淡分隔线，避免满屏横线。
+            if (section == SECTION_SPLIT_MORNING || section == SECTION_SPLIT_AFTERNOON) {
+                View divider = new View(requireContext());
+                FrameLayout.LayoutParams dividerParams = new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, 1);
+                dividerParams.gravity = Gravity.BOTTOM;
+                divider.setLayoutParams(dividerParams);
+                divider.setBackgroundColor(softLineColor);
+                lineRow.addView(divider);
+            }
             gridLines.addView(lineRow);
         }
     }
 
-    private void loadWeekData() {
-        if (courseManager == null || dayColumnsRow == null) {
+    void loadWeekData() {
+        if (courseManager == null || dayColumnsRow == null || !isAdded()) {
             return;
         }
-        long semesterId = courseManager.getDefaultSemesterId();
-        CourseManager.SemesterInfo semesterInfo = courseManager.getSemesterInfo(semesterId);
+        Fragment parent = getParentFragment();
+        ScheduleFragment scheduleParent =
+                parent instanceof ScheduleFragment ? (ScheduleFragment) parent : null;
+        int currentVersion = scheduleParent != null ? scheduleParent.getDataVersion() : -1;
+        // 数据版本没变就不重复查库、也不清空重画，滑走滑回来零闪烁。
+        if (currentVersion >= 0 && currentVersion == lastRenderedVersion) {
+            return;
+        }
+
+        CourseManager.SemesterInfo semesterInfo;
+        List<ScheduleEntry> all;
+        if (scheduleParent != null) {
+            semesterInfo = scheduleParent.getCachedSemesterInfo();
+            all = scheduleParent.getCachedEntries();
+        } else {
+            long semesterId = courseManager.getDefaultSemesterId();
+            semesterInfo = courseManager.getSemesterInfo(semesterId);
+            all = courseManager.listAll(semesterId);
+        }
+
         updateDayHeaders(semesterInfo.startDate);
-        List<ScheduleEntry> all = courseManager.listAll(semesterId);
         List<List<ScheduleEntry>> byDay = new ArrayList<>();
         for (int d = 0; d <= DAY_COUNT; d++) {
             byDay.add(new ArrayList<>());
@@ -204,29 +248,42 @@ public class WeekScheduleFragment extends Fragment {
         }
 
         tvWeekEmpty.setVisibility(weekTotal == 0 ? View.VISIBLE : View.GONE);
-        // 等待布局完成后再取每列宽度，避免首次加载 getWidth() 为 0。
-        dayColumnsRow.post(new Runnable() {
-            @Override
-            public void run() {
-                if (!isAdded() || getView() == null) {
-                    return;
-                }
-                for (int day = 1; day <= DAY_COUNT; day++) {
-                    renderDayColumn(dayColumns[day], byDay.get(day));
-                }
+        // 宽度已就绪时直接同步绘制，避免套 post() 延后一帧闪白。
+        if (dayColumnsRow.getWidth() > 0) {
+            for (int day = 1; day <= DAY_COUNT; day++) {
+                renderDayColumn(dayColumns[day], byDay.get(day));
             }
-        });
+            lastRenderedVersion = currentVersion;
+        } else {
+            dayColumnsRow.post(new Runnable() {
+                @Override
+                public void run() {
+                    if (!isAdded() || getView() == null || dayColumnsRow == null) {
+                        return;
+                    }
+                    if (dayColumnsRow.getWidth() <= 0) {
+                        return;
+                    }
+                    for (int day = 1; day <= DAY_COUNT; day++) {
+                        renderDayColumn(dayColumns[day], byDay.get(day));
+                    }
+                    lastRenderedVersion = currentVersion;
+                }
+            });
+        }
     }
 
-    // 设置了第 1 周开学日期时，在星期栏显示对应日期并高亮今天。
+    // 左上角显示本周月份，星期栏去掉重复月份前缀，今天用圆角淡色底托高亮。
     private void updateDayHeaders(String startDate) {
         if (dayHeaders[1] == null) {
             return;
         }
         int normalColor = MaterialColors.getColor(
                 dayHeaders[1], com.google.android.material.R.attr.colorOnSurfaceVariant);
-        int todayColor = MaterialColors.getColor(
-                dayHeaders[1], androidx.appcompat.R.attr.colorPrimary);
+        int todayBgColor = MaterialColors.getColor(
+                dayHeaders[1], com.google.android.material.R.attr.colorPrimaryContainer);
+        int todayTextColor = MaterialColors.getColor(
+                dayHeaders[1], com.google.android.material.R.attr.colorOnPrimaryContainer);
 
         LocalDate start = null;
         if (startDate != null && !startDate.trim().isEmpty()) {
@@ -236,23 +293,45 @@ public class WeekScheduleFragment extends Fragment {
                 start = null;
             }
         }
+        if (tvMonthHeader != null) {
+            if (start == null) {
+                tvMonthHeader.setText("");
+            } else {
+                LocalDate monday = start.plusDays((weekNumber - 1L) * 7L);
+                tvMonthHeader.setText(monday.getMonthValue() + "\n月");
+            }
+        }
+
         LocalDate today = LocalDate.now();
+        int weekMonth = start == null ? -1 : start.plusDays((weekNumber - 1L) * 7L).getMonthValue();
         for (int day = 1; day <= DAY_COUNT; day++) {
             TextView header = dayHeaders[day];
+            boolean isWeekend = (day >= 6);
             if (start == null) {
                 header.setText(DAY_SHORT_NAMES[day]);
                 header.setTextColor(normalColor);
                 header.setTypeface(Typeface.DEFAULT);
+                header.setBackground(null);
+                header.setAlpha(isWeekend ? 0.65f : 1f);
             } else {
                 LocalDate colDate = start.plusDays((weekNumber - 1L) * 7L + (day - 1));
-                header.setText(DAY_SHORT_NAMES[day] + "\n"
-                        + colDate.getMonthValue() + "/" + colDate.getDayOfMonth());
+                String dateLabel = (colDate.getDayOfMonth() == 1 && colDate.getMonthValue() != weekMonth)
+                        ? colDate.getMonthValue() + "/1"
+                        : String.valueOf(colDate.getDayOfMonth());
+                header.setText(DAY_SHORT_NAMES[day] + "\n" + dateLabel);
                 if (colDate.equals(today)) {
-                    header.setTextColor(todayColor);
+                    GradientDrawable bg = new GradientDrawable();
+                    bg.setColor(todayBgColor);
+                    bg.setCornerRadius(dpToPx(10));
+                    header.setBackground(bg);
+                    header.setTextColor(todayTextColor);
                     header.setTypeface(Typeface.DEFAULT_BOLD);
+                    header.setAlpha(1f);
                 } else {
+                    header.setBackground(null);
                     header.setTextColor(normalColor);
                     header.setTypeface(Typeface.DEFAULT);
+                    header.setAlpha(isWeekend ? 0.65f : 1f);
                 }
             }
         }
@@ -288,23 +367,25 @@ public class WeekScheduleFragment extends Fragment {
     // 卡片正面固定只显示 3 项：课程名 + 上课地点 + 教师名。
     private View buildCourseCard(ScheduleEntry entry) {
         MaterialCardView card = new MaterialCardView(requireContext());
-        card.setRadius(dpToPx(8));
+        card.setRadius(dpToPx(10));
         card.setCardElevation(0f);
         card.setStrokeWidth(0);
 
-        int colorIndex = (int) (Math.abs(entry.getCourseId()) % CARD_COLORS.length);
-        card.setCardBackgroundColor(CARD_COLORS[colorIndex]);
-        int textColor = CARD_TEXT_COLOR;
+        int colorIndex = (int) (Math.abs(entry.getCourseId()) % CARD_COLOR_RES_IDS.length);
+        card.setCardBackgroundColor(ContextCompat.getColor(requireContext(), CARD_COLOR_RES_IDS[colorIndex]));
+        int cardTextColor = ContextCompat.getColor(requireContext(), R.color.course_card_text);
+        int cardSubTextColor = ContextCompat.getColor(requireContext(), R.color.course_card_sub_text);
 
         LinearLayout content = new LinearLayout(requireContext());
         content.setOrientation(LinearLayout.VERTICAL);
-        int pad = dpToPx(3);
+        int pad = dpToPx(4);
         content.setPadding(pad, pad, pad, pad);
 
         TextView tvName = new TextView(requireContext());
         tvName.setText(entry.getCourseName());
-        tvName.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
-        tvName.setTextColor(textColor);
+        tvName.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+        tvName.setTypeface(Typeface.DEFAULT_BOLD);
+        tvName.setTextColor(cardTextColor);
         tvName.setMaxLines(3);
         tvName.setEllipsize(TextUtils.TruncateAt.END);
         content.addView(tvName);
@@ -313,10 +394,15 @@ public class WeekScheduleFragment extends Fragment {
         if (!location.isEmpty()) {
             TextView tvLocation = new TextView(requireContext());
             tvLocation.setText(location);
-            tvLocation.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9);
-            tvLocation.setTextColor(textColor);
+            tvLocation.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
+            tvLocation.setTypeface(Typeface.DEFAULT_BOLD);
+            tvLocation.setTextColor(cardSubTextColor);
             tvLocation.setMaxLines(2);
             tvLocation.setEllipsize(TextUtils.TruncateAt.END);
+            LinearLayout.LayoutParams locParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            locParams.topMargin = dpToPx(2);
+            tvLocation.setLayoutParams(locParams);
             content.addView(tvLocation);
         }
 
@@ -324,10 +410,15 @@ public class WeekScheduleFragment extends Fragment {
         if (!teacher.isEmpty()) {
             TextView tvTeacher = new TextView(requireContext());
             tvTeacher.setText(teacher);
-            tvTeacher.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9);
-            tvTeacher.setTextColor(textColor);
+            tvTeacher.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
+            tvTeacher.setTypeface(Typeface.DEFAULT_BOLD);
+            tvTeacher.setTextColor(cardSubTextColor);
             tvTeacher.setMaxLines(1);
             tvTeacher.setEllipsize(TextUtils.TruncateAt.END);
+            LinearLayout.LayoutParams teacherParams = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            teacherParams.topMargin = dpToPx(1);
+            tvTeacher.setLayoutParams(teacherParams);
             content.addView(tvTeacher);
         }
 
@@ -336,6 +427,13 @@ public class WeekScheduleFragment extends Fragment {
             @Override
             public void onClick(View v) {
                 showCourseDetailDialog(entry);
+            }
+        });
+        card.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                showCourseActionDialog(entry);
+                return true;
             }
         });
         return card;
@@ -366,25 +464,69 @@ public class WeekScheduleFragment extends Fragment {
             message.append("\n人数：").append(entry.getStudentCount().trim());
         }
 
-        new MaterialAlertDialogBuilder(requireContext())
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(entry.getCourseName())
                 .setMessage(message.toString())
-                .setPositiveButton(R.string.dialog_edit, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        Intent intent = new Intent(requireContext(), CourseEditActivity.class);
-                        intent.putExtra(CourseEditActivity.EXTRA_SCHEDULE_ID, entry.getScheduleId());
-                        startActivity(intent);
-                    }
-                })
-                .setNegativeButton(R.string.dialog_delete, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        showDeleteConfirmDialog(entry);
-                    }
-                })
-                .setNeutralButton(R.string.dialog_close, null)
-                .show();
+                .create();
+        dialog.setCanceledOnTouchOutside(true);
+        dialog.show();
+
+        // 点击弹窗内部任意区域（标题/正文/留白）同样关闭，配合框外蒙层实现点击任意位置退出。
+        View.OnClickListener dismissListener = new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+            }
+        };
+        View parentPanel = dialog.findViewById(androidx.appcompat.R.id.parentPanel);
+        if (parentPanel != null) {
+            parentPanel.setOnClickListener(dismissListener);
+        }
+        View messageView = dialog.findViewById(android.R.id.message);
+        if (messageView != null) {
+            messageView.setOnClickListener(dismissListener);
+        }
+    }
+
+    // 长按课程卡片弹出紧凑操作框（课程标题 + 时间地点 + 并排编辑/删除按钮）。
+    private void showCourseActionDialog(ScheduleEntry entry) {
+        View dialogView = LayoutInflater.from(requireContext())
+                .inflate(R.layout.dialog_course_actions, null, false);
+        TextView tvTitle = dialogView.findViewById(R.id.tv_action_course_title);
+        TextView tvMeta = dialogView.findViewById(R.id.tv_action_course_meta);
+        View btnEdit = dialogView.findViewById(R.id.btn_action_edit);
+        View btnDelete = dialogView.findViewById(R.id.btn_action_delete);
+
+        tvTitle.setText(entry.getCourseName());
+        String place = entry.getPlaceText();
+        String meta = entry.getDayText() + " " + entry.getTimeText();
+        if (!place.isEmpty()) {
+            meta = meta + " · " + place;
+        }
+        tvMeta.setText(meta);
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
+                .setView(dialogView)
+                .create();
+        dialog.setCanceledOnTouchOutside(true);
+
+        btnEdit.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+                Intent intent = new Intent(requireContext(), CourseEditActivity.class);
+                intent.putExtra(CourseEditActivity.EXTRA_SCHEDULE_ID, entry.getScheduleId());
+                startActivity(intent);
+            }
+        });
+        btnDelete.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+                showDeleteConfirmDialog(entry);
+            }
+        });
+        dialog.show();
     }
 
     private void showDeleteConfirmDialog(ScheduleEntry entry) {
@@ -397,7 +539,12 @@ public class WeekScheduleFragment extends Fragment {
                         courseManager.deleteSchedule(entry.getScheduleId());
                         Toast.makeText(requireContext(),
                                 R.string.course_deleted, Toast.LENGTH_SHORT).show();
-                        loadWeekData();
+                        Fragment parent = getParentFragment();
+                        if (parent instanceof ScheduleFragment) {
+                            ((ScheduleFragment) parent).onScheduleDataChanged();
+                        } else {
+                            loadWeekData();
+                        }
                     }
                 })
                 .setNegativeButton(R.string.dialog_cancel, null)

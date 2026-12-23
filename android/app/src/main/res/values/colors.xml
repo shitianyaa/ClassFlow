@@ -1,4 +1,14 @@
 <resources>
+    <!-- 浅色模式：课表卡片保持柔和 Material 50 色系，搭配深色加粗文字 -->
+    <color name="course_card_1">#E3F2FD</color>
+    <color name="course_card_2">#E8F5E9</color>
+    <color name="course_card_3">#FFF3E0</color>
+    <color name="course_card_4">#F3E5F5</color>
+    <color name="course_card_5">#E0F2F1</color>
+    <color name="course_card_6">#FCE4EC</color>
+    <color name="course_card_text">#1C1B1F</color>
+    <color name="course_card_sub_text">#49454F</color>
+
     <!-- 校园资讯来源标签 -->
     <color name="news_tag_jwc_bg">#BBDEFB</color>
     <color name="news_tag_jwc_text">#0D47A1</color>
