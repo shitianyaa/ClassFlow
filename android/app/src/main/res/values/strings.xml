@@ -4,9 +4,6 @@
     <string name="nav_schedule">课表</string>
     <string name="schedule_heading">暂无课程</string>
     <string name="schedule_description">添加或导入课程后，可在这里查看每周安排。</string>
-    <string name="nav_classroom">空教室</string>
-    <string name="classroom_heading">自习教室查询</string>
-    <string name="classroom_description">按校区、教学楼和节次查看教室的空闲情况。</string>
     <string name="nav_news">资讯</string>
     <string name="news_heading">校园资讯</string>
     <string name="news_description">这里将展示西财新闻网的最新消息。</string>
@@ -60,4 +57,17 @@
     <string name="action_next_week">下一周</string>
     <string name="week_title_format">第 %1$d 周</string>
     <string name="week_empty">本周暂无课程</string>
+    <string name="nav_todo">待办</string>
+    <string name="todo_empty">暂无待办，点右下角 + 添加</string>
+    <string name="todo_clear_done">清理已完成</string>
+    <string name="todo_add_title">添加待办</string>
+    <string name="todo_edit_title">编辑待办</string>
+    <string name="todo_hint_content">写一句话或一段话</string>
+    <string name="todo_err_empty">请填写待办内容</string>
+    <string name="todo_saved">已保存待办</string>
+    <string name="todo_deleted">已删除待办</string>
+    <string name="todo_cleared_format">已清理 %1$d 条已完成待办</string>
+    <string name="todo_delete_confirm_message">确定删除这条待办吗？</string>
+    <string name="todo_clear_confirm_title">清理已完成</string>
+    <string name="todo_clear_confirm_message">确定清空 %1$d 条已完成的待办吗？</string>
 </resources>

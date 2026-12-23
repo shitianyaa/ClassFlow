@@ -58,8 +58,8 @@ public class MainActivity extends AppCompatActivity {
         Fragment page;
         if (itemId == R.id.nav_schedule) {
             page = new ScheduleFragment();
-        } else if (itemId == R.id.nav_classroom) {
-            page = new ClassroomFragment();
+        } else if (itemId == R.id.nav_todo) {
+            page = new TodoFragment();
         } else if (itemId == R.id.nav_news) {
             page = new NewsFragment();
         } else if (itemId == R.id.nav_mine) {
