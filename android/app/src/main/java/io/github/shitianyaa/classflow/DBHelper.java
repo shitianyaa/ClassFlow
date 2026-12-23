@@ -8,11 +8,12 @@ import android.database.sqlite.SQLiteOpenHelper;
 public class DBHelper extends SQLiteOpenHelper {
 
     private static final String DB_NAME = "classflow.db";
-    private static final int DB_VERSION = 1;
+    private static final int DB_VERSION = 2;
 
     public static final String TABLE_SEMESTERS = "semesters";
     public static final String TABLE_COURSES = "courses";
     public static final String TABLE_SCHEDULES = "schedules";
+    public static final String TABLE_TODOS = "todos";
 
     // 默认学期信息（第 1 周开学日期留空，由用户在「我的」里设置）。
     public static final String DEFAULT_SEMESTER_NAME = "2026-2027 第1学期";
@@ -56,6 +57,9 @@ public class DBHelper extends SQLiteOpenHelper {
                 + "location TEXT"
                 + ")");
 
+        // 4. 待办清单表
+        createTodosTable(db);
+
         ContentValues semester = new ContentValues();
         semester.put("name", DEFAULT_SEMESTER_NAME);
         semester.put("start_date", "");
@@ -65,5 +69,16 @@ public class DBHelper extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        if (oldVersion < 2) {
+            createTodosTable(db);
+        }
+    }
+
+    private void createTodosTable(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_TODOS + " ("
+                + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + "content TEXT NOT NULL, "
+                + "done INTEGER NOT NULL DEFAULT 0"
+                + ")");
     }
 }
