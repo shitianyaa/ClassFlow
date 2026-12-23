@@ -1,5 +1,6 @@
 package io.github.shitianyaa.classflow;
 
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.MenuItem;
@@ -8,6 +9,7 @@ import androidx.activity.EdgeToEdge;
 import androidx.activity.SystemBarStyle;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -18,14 +20,18 @@ import com.google.android.material.navigation.NavigationBarView;
 
 public class MainActivity extends AppCompatActivity {
 
+    public static final String PREFS_SETTINGS = "classflow_settings";
+    public static final String KEY_THEME_MODE = "theme_mode";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // 当前仅支持浅色主题，显式使用浅色系统栏样式，避免系统深色模式下图标变白。
+        applySavedThemeMode();
+        // 系统栏图标随浅色 / 深色主题自动切换黑 / 白。
         EdgeToEdge.enable(
                 this,
-                SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-                SystemBarStyle.light(
+                SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
+                SystemBarStyle.auto(
                         EdgeToEdge.getDefaultLightScrim(),
                         EdgeToEdge.getDefaultDarkScrim()
                 )
@@ -51,6 +57,14 @@ public class MainActivity extends AppCompatActivity {
         // 旋转屏幕后，FragmentManager 和底部导航会恢复原来的页面与选中项。
         if (savedInstanceState == null) {
             showPage(navigation.getSelectedItemId());
+        }
+    }
+
+    private void applySavedThemeMode() {
+        SharedPreferences prefs = getSharedPreferences(PREFS_SETTINGS, MODE_PRIVATE);
+        int savedMode = prefs.getInt(KEY_THEME_MODE, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
+        if (AppCompatDelegate.getDefaultNightMode() != savedMode) {
+            AppCompatDelegate.setDefaultNightMode(savedMode);
         }
     }
 

@@ -1,0 +1,17 @@
+<resources>
+    <!-- 深色模式：低饱和暗底配合柔和浅字，避免夜间刺眼 -->
+    <color name="course_card_1">#1E3A5F</color>
+    <color name="course_card_2">#1F3D2B</color>
+    <color name="course_card_3">#4A3118</color>
+    <color name="course_card_4">#3B2647</color>
+    <color name="course_card_5">#1B3D3A</color>
+    <color name="course_card_6">#4A2233</color>
+    <color name="course_card_text">#ECE6F0</color>
+    <color name="course_card_sub_text">#CAC4D0</color>
+
+    <!-- 校园资讯来源标签 -->
+    <color name="news_tag_jwc_bg">#1E3A5F</color>
+    <color name="news_tag_jwc_text">#90CAF9</color>
+    <color name="news_tag_youth_bg">#4A3118</color>
+    <color name="news_tag_youth_text">#FFCC80</color>
+</resources>

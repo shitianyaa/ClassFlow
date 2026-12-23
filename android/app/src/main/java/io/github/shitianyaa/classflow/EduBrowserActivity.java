@@ -80,8 +80,8 @@ public class EduBrowserActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(
                 this,
-                SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
-                SystemBarStyle.light(
+                SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT),
+                SystemBarStyle.auto(
                         EdgeToEdge.getDefaultLightScrim(),
                         EdgeToEdge.getDefaultDarkScrim()
                 )
