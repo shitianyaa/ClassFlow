@@ -1,11 +1,8 @@
 <resources>
     <string name="app_name">ClassFlow</string>
-    <string name="brand">课序  ·  ClassFlow</string>
     <string name="nav_schedule">课表</string>
     <string name="nav_news">资讯</string>
     <string name="nav_mine">我的</string>
-    <string name="mine_heading">学期与作息</string>
-    <string name="mine_description">在这里管理学期、开学日期和每日上课时间。</string>
     <string name="action_open_edu_browser">导入课表</string>
     <string name="edu_browser_title">教务浏览器</string>
     <string name="edu_load_failed">网页加载失败，请检查网络或点击刷新重试</string>
@@ -56,6 +53,23 @@
     <string name="news_empty">暂无资讯，可点击刷新重试</string>
     <string name="news_fetch_failed">加载资讯失败，请检查网络后点击刷新</string>
     <string name="news_open_failed">未找到可打开链接的浏览器</string>
+    <string name="mine_section_semester">学期设置</string>
+    <string name="mine_hint_semester_name">学期名称（如 2026-2027 第1学期）</string>
+    <string name="mine_hint_week_count">教学周数（1–30，默认 17）</string>
+    <string name="mine_start_date_unset">第 1 周开学日期：未设置（默认停在第 1 周）</string>
+    <string name="mine_start_date_format">第 1 周开学日期：%1$s（当前自动定位第 %2$d 周）</string>
+    <string name="mine_pick_date">选择日期</string>
+    <string name="mine_clear_date">清空</string>
+    <string name="mine_save_settings">保存设置</string>
+    <string name="mine_saved">设置已保存</string>
+    <string name="mine_err_name_empty">请填写学期名称</string>
+    <string name="mine_err_week_count">教学周数请填 1 到 30 之间的整数</string>
+    <string name="mine_section_appearance">外观主题</string>
+    <string name="mine_theme_system">跟随系统</string>
+    <string name="mine_theme_light">浅色</string>
+    <string name="mine_theme_dark">深色</string>
+    <string name="mine_section_about">关于与开源说明</string>
+    <string name="mine_about_body">ClassFlow（课序）v1.0\n技术栈：Java 11 + XML + SQLite + ViewPager2 + WebView\n开源组件：Material Components 3 (1.14.0)、OkHttp (4.12.0)、Jsoup (1.11.3)\n数据来源：一言（Hitokoto）、西财教务处与校团委公开通知</string>
     <string name="nav_todo">待办</string>
     <string name="todo_empty">暂无待办，点右下角 + 添加</string>
     <string name="todo_clear_done">清理已完成</string>
