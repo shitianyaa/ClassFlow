@@ -1,0 +1,7 @@
+<resources>
+    <!-- 校园资讯来源标签 -->
+    <color name="news_tag_jwc_bg">#BBDEFB</color>
+    <color name="news_tag_jwc_text">#0D47A1</color>
+    <color name="news_tag_youth_bg">#FFE0B2</color>
+    <color name="news_tag_youth_text">#E65100</color>
+</resources>
