@@ -13,6 +13,8 @@ import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.ListView;
+import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -42,8 +44,13 @@ public class NewsFragment extends Fragment {
     private static final String JWC_URL = "https://jwc.swufe.edu.cn/";
     private static final String YOUTH_URL = "https://youth.swufe.edu.cn/index/tzgg.htm";
     private static final int TIMEOUT_MS = 12000;
+    private static final List<NewsItem> CACHED_NEWS = new ArrayList<>();
 
     private Button btnRefresh;
+    private View layoutNewsState;
+    private ProgressBar pbNewsLoading;
+    private TextView tvNewsState;
+    private Button btnRetryNews;
     private NewsAdapter adapter;
     private final List<NewsItem> newsList = new ArrayList<>();
     private ExecutorService newsExecutor;
@@ -81,13 +88,22 @@ public class NewsFragment extends Fragment {
 
         btnRefresh = view.findViewById(R.id.btn_refresh_news);
         ListView listView = view.findViewById(R.id.lv_news);
-        View emptyView = view.findViewById(R.id.tv_news_empty);
+        layoutNewsState = view.findViewById(R.id.layout_news_state);
+        pbNewsLoading = view.findViewById(R.id.pb_news_loading);
+        tvNewsState = view.findViewById(R.id.tv_news_state);
+        btnRetryNews = view.findViewById(R.id.btn_retry_news);
 
         adapter = new NewsAdapter(requireContext(), newsList);
         listView.setAdapter(adapter);
-        listView.setEmptyView(emptyView);
 
         btnRefresh.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                fetchNews();
+            }
+        });
+
+        btnRetryNews.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 fetchNews();
@@ -115,11 +131,43 @@ public class NewsFragment extends Fragment {
             }
         });
 
-        fetchNews();
+        if (!CACHED_NEWS.isEmpty()) {
+            newsList.clear();
+            newsList.addAll(CACHED_NEWS);
+            adapter.notifyDataSetChanged();
+            showContentState();
+        } else {
+            fetchNews();
+        }
+    }
+
+    private void showLoadingState() {
+        if (newsList.isEmpty()) {
+            layoutNewsState.setVisibility(View.VISIBLE);
+            pbNewsLoading.setVisibility(View.VISIBLE);
+            tvNewsState.setText(R.string.news_loading);
+            btnRetryNews.setVisibility(View.GONE);
+        }
+    }
+
+    private void showErrorState() {
+        if (newsList.isEmpty()) {
+            layoutNewsState.setVisibility(View.VISIBLE);
+            pbNewsLoading.setVisibility(View.GONE);
+            tvNewsState.setText(R.string.news_fetch_failed);
+            btnRetryNews.setVisibility(View.VISIBLE);
+        }
+    }
+
+    private void showContentState() {
+        layoutNewsState.setVisibility(View.GONE);
+        pbNewsLoading.setVisibility(View.GONE);
+        btnRetryNews.setVisibility(View.GONE);
     }
 
     private void fetchNews() {
         btnRefresh.setEnabled(false);
+        showLoadingState();
         newsExecutor.execute(new Runnable() {
             @Override
             public void run() {
@@ -145,13 +193,17 @@ public class NewsFragment extends Fragment {
                         }
                         btnRefresh.setEnabled(true);
                         if (!finalOk) {
+                            showErrorState();
                             Toast.makeText(requireContext(),
                                     R.string.news_fetch_failed, Toast.LENGTH_SHORT).show();
                             return;
                         }
+                        CACHED_NEWS.clear();
+                        CACHED_NEWS.addAll(fetched);
                         newsList.clear();
                         newsList.addAll(fetched);
                         adapter.notifyDataSetChanged();
+                        showContentState();
                     }
                 });
             }

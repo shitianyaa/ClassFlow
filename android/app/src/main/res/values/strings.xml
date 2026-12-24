@@ -55,6 +55,8 @@
     <string name="hitokoto_default">「保持热爱，奔赴下一场山海。」</string>
     <string name="hitokoto_fetch_failed">换一句失败，请检查网络后重试</string>
     <string name="news_empty">暂无资讯，可点击刷新重试</string>
+    <string name="news_loading">正在加载校园资讯…</string>
+    <string name="news_retry">重新加载</string>
     <string name="news_fetch_failed">加载资讯失败，请检查网络后点击刷新</string>
     <string name="news_open_failed">未找到可打开链接的浏览器</string>
     <string name="mine_section_semester">学期设置</string>
