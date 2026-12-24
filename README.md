@@ -62,7 +62,7 @@ ClassFlow（课序）基于 Android 原生技术栈（Java 11 + XML + SQLite + V
 - **语言与界面**：Java 11 + XML（`ConstraintLayout`、Material Design 3）
 - **SDK 配置**：`minSdk 26`（Android 8.0+）、`compileSdk 37`、`targetSdk 37`
 - **本地存储**：原生 SQLite（`SQLiteOpenHelper` v2：`semesters`、`courses`、`course_schedules`、`todos` 四张表）+ `SharedPreferences` + SAF JSON 文件读写
-- **发布优化**：Release 构建开启 R8 代码混淆与资源压缩并裁剪语言资源（仅保留 `zh` / `en`），最终安装包体积约 `1.73 MB`
+- **发布优化**：Release 构建开启 R8 代码混淆、资源压缩与语言裁剪（仅保留 `zh` / `en`），并已完成 APK 签名可直接安装，最终安装包体积约 `1.73 MB`
 
 ### 第三方开源依赖（Gradle 引入）
 
@@ -114,6 +114,6 @@ ClassFlow/
 └── README.md
 ```
 
-### 构建方式
-1. 使用 Android Studio 打开 `android/` 目录，等待 Gradle 同步完成。
-2. 连接 Android 8.0 及以上真机或模拟器，直接运行 `app` 模块；或在 `android/` 目录下执行 `./gradlew assembleRelease` 构建 Release 安装包。
+### 构建与安装方式
+1. **直接体验**：前往本仓库 [Releases](https://github.com/shitianyaa/ClassFlow/releases) 下载已签名的 `ClassFlow.apk`（约 `1.73 MB`），在 Android 8.0 及以上设备直接安装即可使用。
+2. **源码构建**：使用 Android Studio 打开 `android/` 目录，等待 Gradle 同步完成后直接运行 `app` 模块；或在 `android/` 目录下执行 `./gradlew assembleRelease` 构建已签名的 Release 安装包。
