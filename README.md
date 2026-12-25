@@ -32,7 +32,7 @@ ClassFlow（课序）基于 Android 原生技术栈（Java 11 + XML + SQLite + V
 - 独立持久化于本地 SQLite 数据库（版本 v2 自动平滑升级建表）。
 
 ### 3. 双源校园资讯
-- 并发聚合西南财经大学**教务处**与**校团委**公开通知公告，按发布日期倒序汇总，通过不同色系来源标签区分出处；
+- 异步依次拉取并合并西南财经大学**教务处**与**校团委**公开通知公告（单站异常不影响另一站），按发布日期倒序汇总，通过不同色系来源标签区分出处；
 - 支持首次加载进度提示、断网/超时居中重试按钮、内存缓存免重复等待，以及右上角手动刷新与点击跳转系统浏览器阅读原文。
 
 ### 4. 我的设置与课表备份
@@ -61,7 +61,7 @@ ClassFlow（课序）基于 Android 原生技术栈（Java 11 + XML + SQLite + V
 ### 开发环境
 - **语言与界面**：Java 11 + XML（`ConstraintLayout`、Material Design 3）
 - **SDK 配置**：`minSdk 26`（Android 8.0+）、`compileSdk 37`、`targetSdk 37`
-- **本地存储**：原生 SQLite（`SQLiteOpenHelper` v2：`semesters`、`courses`、`course_schedules`、`todos` 四张表）+ `SharedPreferences` + SAF JSON 文件读写
+- **本地存储**：原生 SQLite（`SQLiteOpenHelper` v2：`semesters`、`courses`、`schedules`、`todos` 四张表）+ `SharedPreferences` + SAF JSON 文件读写
 - **发布优化**：Release 构建开启 R8 代码混淆、资源压缩与语言裁剪（仅保留 `zh` / `en`），并已完成 APK 签名可直接安装，最终安装包体积约 `1.73 MB`
 
 ### 第三方开源依赖（Gradle 引入）
@@ -72,8 +72,8 @@ ClassFlow（课序）基于 Android 原生技术栈（Java 11 + XML + SQLite + V
 | `androidx.activity:activity-ktx` | `1.13.0` | `EdgeToEdge` 系统栏反色与 `ActivityResultContracts`（SAF 文件读写） |
 | `androidx.constraintlayout:constraintlayout` | `2.2.2` | 主界面、编辑页、设置页与弹窗约束布局 |
 | `com.google.android.material:material` | `1.14.0` | Material Components 3 控件、`DayNight` 主题与底部导航栏 |
-| `com.squareup.okhttp3:okhttp` | `4.12.0` | 复用 WebView 登录态请求教务课表 JSON、拉取一言与校园通知 |
-| `org.jsoup:jsoup` | `1.11.3` | 解析教务处与校团委公开通知网页 HTML 结构 |
+| `com.squareup.okhttp3:okhttp` | `4.12.0` | 复用 WebView 登录态请求教务课表 JSON、拉取每日一言 |
+| `org.jsoup:jsoup` | `1.11.3` | 请求并解析教务处与校团委公开通知网页 HTML 结构 |
 
 ### 外部公开数据来源
 - **每日一言**：Hitokoto（一言）开放接口
